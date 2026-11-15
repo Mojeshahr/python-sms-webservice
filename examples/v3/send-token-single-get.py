@@ -24,7 +24,7 @@ query = {
     "p1": "123456",
 }
 
-url = "https://api.sms-webservice.com/api/V3/SendTokenSingle?" + urllib.parse.urlencode(query)
+url = "https://www.payam-resan.com/api/V3/SendTokenSingle?" + urllib.parse.urlencode(query)
 
 with urllib.request.urlopen(url, timeout=30) as answer:
     response = json.load(answer)

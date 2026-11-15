@@ -19,7 +19,7 @@ import urllib.request
 payload = {"ApiKey": os.environ["PAYAM_RESAN_API_KEY"]}
 
 request = urllib.request.Request(
-    "https://api.sms-webservice.com/api/V3/GetInbox",
+    "https://www.payam-resan.com/api/V3/GetInbox",
     data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
     headers={"Content-Type": "application/json; charset=utf-8"},
 )

@@ -63,6 +63,8 @@ id along with the message.
 | [token-list.py](examples/v3/token-list.py) | `TokenList` | The account's templates |
 | [send-token-single.py](examples/v3/send-token-single.py) | `SendTokenSingle` | Send a template to one number |
 | [send-token-single-get.py](examples/v3/send-token-single-get.py) | `SendTokenSingle` | The same, over `GET` |
+| [send-token-single-concat-param.py](examples/v3/send-token-single-concat-param.py) | `SendTokenSingleConcatParam` | Template values in one semicolon-separated `p` string |
+| [send-token-single-concat-param-get.py](examples/v3/send-token-single-concat-param-get.py) | `SendTokenSingleConcatParam` | The same, over `GET` |
 | [send-token-multi.py](examples/v3/send-token-multi.py) | `SendTokenMulti` | One template, many recipients |
 | [status-by-id.py](examples/v3/status-by-id.py) | `StatusById` | Status by the service's id |
 | [status-by-user-trace-id.py](examples/v3/status-by-user-trace-id.py) | `StatusByUserTraceId` | Status by your own id |
@@ -88,7 +90,7 @@ import os
 import requests
 
 response = requests.post(
-    "https://api.sms-webservice.com/api/V3/SendBulk",
+    "https://www.payam-resan.com/api/V3/SendBulk",
     json={
         "ApiKey": os.environ["PAYAM_RESAN_API_KEY"],
         "Sender": 30004040,

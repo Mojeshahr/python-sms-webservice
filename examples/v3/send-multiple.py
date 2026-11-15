@@ -36,7 +36,7 @@ payload = {
 }
 
 request = urllib.request.Request(
-    "https://api.sms-webservice.com/api/V3/SendMultiple",
+    "https://www.payam-resan.com/api/V3/SendMultiple",
     data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
     headers={"Content-Type": "application/json; charset=utf-8"},
 )

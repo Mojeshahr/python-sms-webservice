@@ -25,7 +25,7 @@ query = {
 
 # urlencode دقیقاً یک بار encode می‌کند. اگر متن را خودتان هم پیش از این
 # quote کنید، پیامک با نویسه‌های %D8 به گوشی می‌رسد.
-url = "https://api.sms-webservice.com/api/V3/Send?" + urllib.parse.urlencode(query)
+url = "https://www.payam-resan.com/api/V3/Send?" + urllib.parse.urlencode(query)
 
 with urllib.request.urlopen(url, timeout=30) as answer:
     response = json.load(answer)

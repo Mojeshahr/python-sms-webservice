@@ -65,6 +65,8 @@ python3 examples/v3/account-info.py
 | [token-list.py](examples/v3/token-list.py) | `TokenList` | فهرست قالب‌ها |
 | [send-token-single.py](examples/v3/send-token-single.py) | `SendTokenSingle` | ارسال قالب به یک شماره |
 | [send-token-single-get.py](examples/v3/send-token-single-get.py) | `SendTokenSingle` | همان، با `GET` |
+| [send-token-single-concat-param.py](examples/v3/send-token-single-concat-param.py) | `SendTokenSingleConcatParam` | مقادیر قالب در رشته `p` با جداکننده نقطه‌ویرگول |
+| [send-token-single-concat-param-get.py](examples/v3/send-token-single-concat-param-get.py) | `SendTokenSingleConcatParam` | همان، با `GET` |
 | [send-token-multi.py](examples/v3/send-token-multi.py) | `SendTokenMulti` | یک قالب، چند گیرنده |
 | [status-by-id.py](examples/v3/status-by-id.py) | `StatusById` | وضعیت با شناسه سامانه |
 | [status-by-user-trace-id.py](examples/v3/status-by-user-trace-id.py) | `StatusByUserTraceId` | وضعیت با شناسه خودتان |
@@ -91,7 +93,7 @@ import os
 import requests
 
 response = requests.post(
-    "https://api.sms-webservice.com/api/V3/SendBulk",
+    "https://www.payam-resan.com/api/V3/SendBulk",
     json={
         "ApiKey": os.environ["PAYAM_RESAN_API_KEY"],
         "Sender": 30004040,
