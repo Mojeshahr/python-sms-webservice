@@ -37,7 +37,10 @@ payload = {
 request = urllib.request.Request(
     "https://www.payam-resan.com/api/V3/SendTokenMulti",
     data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-    headers={"Content-Type": "application/json; charset=utf-8"},
+    headers={
+        "Content-Type": "application/json; charset=utf-8",
+        "source-app": "fsc-python",
+    },
 )
 
 with urllib.request.urlopen(request, timeout=30) as answer:

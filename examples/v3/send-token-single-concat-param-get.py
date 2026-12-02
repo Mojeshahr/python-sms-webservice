@@ -29,7 +29,9 @@ query = {
 
 url = "https://www.payam-resan.com/api/V3/SendTokenSingleConcatParam?" + urllib.parse.urlencode(query)
 
-with urllib.request.urlopen(url, timeout=30) as answer:
+request = urllib.request.Request(url, headers={"source-app": "fsc-python"})
+
+with urllib.request.urlopen(request, timeout=30) as answer:
     response = json.load(answer)
 
 if not response["Success"]:
