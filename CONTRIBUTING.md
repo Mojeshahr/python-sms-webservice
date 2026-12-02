@@ -36,14 +36,22 @@ The full contract lives in the `handbook` repository, section `docs-site`, file
 
 ## Rule three: check Success, never the status code
 
-The service answers `200` to everything, including a wrong key and an empty
-account. An example that reads the HTTP status teaches the wrong thing and gets
-copied into somebody's production code.
+All V3 and V4 operations document `200`, `429` and `default` responses. A non-2xx
+response may not have the normal envelope. HTTP `200` still requires checking
+`Success` in V3 or `success` in V4.
 
 ```python
 if not response["Success"]:
     raise SystemExit(f"ناموفق. کد {response['ErrorCode']}: {response['Error']}")
 ```
+
+For V4, also print `moreInfo` when present on failure. Keep the existing
+`urllib.request` transport, UTF-8 JSON encoding and 30-second timeout. Every
+request, including GET, sends `source-app: fsc-python` as an HTTP header.
+
+V4 field casing, string IDs, date formats and sandbox support come from the V4
+specification. Use the adjacent PHP examples as the implementation baseline;
+do not carry V3 limits or retry policies into V4 without V4 documentation.
 
 ## Rule four: a version is a folder
 
@@ -62,13 +70,19 @@ Example numbers are `9121112222` upward and the example key is
 | Path | What it holds |
 |---|---|
 | `examples/v3/` | one self-contained file per service operation |
+| `examples/v4/` | one self-contained file per V4 operation, including GET variants |
 | `.env.example` | the environment variables the examples read |
 
 ## Before every commit
 
 ```bash
-for f in examples/v3/*.py; do python3 -m py_compile "$f" || echo "FAILED $f"; done
+python3 -m compileall -q examples
 ```
+
+Check editor diagnostics and verify request fields and response handling against
+the corresponding version's specification. Offline response fixtures do not
+prove live service behavior. Do not run send, inbox, campaign or contact-changing
+examples against production merely to check syntax.
 
 ## Git
 

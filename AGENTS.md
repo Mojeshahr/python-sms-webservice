@@ -1,8 +1,11 @@
 # Working with this repository
 
 You are looking at runnable Python examples for the **Payam Resan** SMS web
-service (`www.payam-resan.com`, API V3), an Iranian SMS provider. Someone is
+service (`www.payam-resan.com`, APIs V3 and V4), an Iranian SMS provider. Someone is
 probably asking you to add SMS to their project.
+
+For new integrations, use `examples/v4/`. The rules below describe V3 unless
+stated otherwise; the V4 differences are listed at the end of this guide.
 
 Copy the example that matches the method, adapt it, and keep the rules below.
 They are not style preferences — each one is a bug that this service produces if
@@ -31,8 +34,8 @@ response = requests.post(url, json=payload, timeout=30).json()
 
 ## Rule 1: `Success`, never the HTTP status
 
-The service answers `200` to everything, including a wrong key, an empty account
-and a malformed body.
+All 13 V3 operations document `200`, `429` and `default` responses. A non-2xx
+response may not have the normal envelope. HTTP `200` can contain `Success: false`.
 
 ```python
 with urllib.request.urlopen(request, timeout=30) as answer:
@@ -74,7 +77,7 @@ whether the message was sent — see Rule 6 before retrying.
 
 ## Rule 3: `ensure_ascii=False`, and the charset header
 
-Persian text needs both, and nine of the eleven examples set them:
+Keep both settings when sending Persian JSON text:
 
 ```python
 data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -82,6 +85,9 @@ headers={"Content-Type": "application/json; charset=utf-8"},
 ```
 
 Drop `ensure_ascii=False` and the text goes out as `\uXXXX` escapes.
+
+Every example also sends the optional `source-app: fsc-python` header to identify
+this integration. It does not replace the API key.
 
 One more `urllib` quirk worth knowing: the request is a POST only because `data`
 is not `None`. Remove the body and it silently becomes a GET.
@@ -99,7 +105,8 @@ Never write it into source, and never let it reach a browser. If the user's code
 is a Django or Flask view called from JavaScript, this repository is the right
 half of the design and the front end must call **their** endpoint.
 
-Avoid `send.py` and `send-token-single-get.py` in production. Those are the
+Avoid `send.py`, `send-token-single-get.py` and
+`send-token-single-concat-param-get.py` in production. Those are the
 `GET` methods, where the key sits in the URL and lands in the web server log and
 the `Referer` header.
 
@@ -109,6 +116,7 @@ the `Referer` header.
 |---|---|---|
 | one text to many people | `SendBulk` | `send-bulk.py` |
 | a different text per person | `SendMultiple` | `send-multiple.py` |
+| a template with semicolon parameters | `SendTokenSingleConcatParam` | `send-token-single-concat-param` example |
 | a one-time password or code | `SendTokenSingle` | `send-token-single.py` |
 | a template to many people | `SendTokenMulti` | `send-token-multi.py` |
 | delivery status | `StatusByUserTraceId` | `status-by-user-trace-id.py` |
@@ -132,9 +140,9 @@ error `100`, resending blind may send twice; `StatusByUserTraceId` is the only
 safe way to learn whether the message was registered. `StatusCode == 8` there
 means the id is not in the account, so it is safe to send again.
 
-`SendTokenSingle` is the exception: it has no such input, so its `UserTraceId`
-comes back null. If a trace id is needed for an OTP, use `SendTokenMulti` with a
-single recipient.
+`SendTokenSingle` and `SendTokenSingleConcatParam` are exceptions: they have no
+such input, so their `UserTraceId` comes back null. If a trace id is needed for
+an OTP, use `SendTokenMulti` with a single recipient.
 
 ## Rule 7: know which errors are worth retrying
 
@@ -156,7 +164,7 @@ which is Persian prose meant for humans and can change.
 
 ## Rule 9: `GetInbox` consumes what it returns
 
-The service hands over each incoming message **once**. Never call it from a view:
+Each `GetInbox` call retrieves the current entire inbox and permanently removes the returned messages. A later call cannot retrieve them again. Never call it from a view:
 every request consumes unread messages permanently. It belongs in a Celery beat
 task or a cron job that writes straight to the database.
 
@@ -166,12 +174,45 @@ not a typo in the example.
 ## Testing without spending credit
 
 Replace `V3` with `V3SandBox` in the URL. No message is sent and no credit is
-spent. `TokenList` is not implemented there and answers `404`, which in this
-repository surfaces as an `HTTPError` rather than a `Success: false`.
+spent. `TokenList` returns mock templates in the sandbox; use production for the
+account's real templates. HTTP errors raise `HTTPError` before the `Success` check.
 
 The sandbox is a simulator, not a mirror of the account: credit is always
 `1234567`, sender lines are invented, and **it accepts any key**. Success there
 proves nothing about the user's real key.
+
+## V4 differences
+
+Start with `examples/v4/get-account-info.py`. The production base URL is
+`https://www.payam-resan.com/uapi/v4`; the sandbox base is
+`https://www.payam-resan.com/uapi/v4/sandbox`. `SendMultiple` is production-only.
+Do not assume the V3 sandbox's mock values or acceptance of any key applies to V4.
+
+- POST credentials and response fields use `apiKey`, `success`, `errorCode`,
+  `error`, `moreInfo` and `result`. Print `moreInfo` when supplied on failure.
+- GET template credentials use `ApiKey`, `TemplateKey` and `Destination`; the
+  parameters are `P1` through `P10` or `P`. POST uses `p1` through `p10` or `p`.
+- `Send` is POST with recipient objects, like `SendBulk`; it is not the V3 GET.
+- Message, tracking, group and campaign IDs are strings. Keep them as strings.
+  Credit and costs are in rials. Do not copy V3's 99-recipient cap into V4.
+- `GetToken` lists templates; it does not issue login tokens. It returns `key`,
+  `textTemplate` and `status`, including status `4` for permanent rejection.
+- `SendOtp` and `SendVoiceOtp` send a 4–8 digit code without a custom template.
+  API error `20` is the OTP quota; HTTP `429` is a separate rate limit.
+- `GetInbox` marks returned messages as read. Save them immediately; its sender
+  field is `from`, rather than the V3 spelling `Form`.
+- `sendTime` and campaign date filters use Tehran local time without `Z` or an
+  offset, such as `2026-01-01T10:00:00`. `sendTime: null` means immediate sending.
+- `campaign/draft` estimates cost without sending. Use `campaign/draft/finalize`
+  to submit that draft; errors preserve it. `campaign/submit` creates and finalizes together,
+  deleting its draft on error. Keep these examples separate from connectivity tests.
+- Get campaign recipients after `recipientsSeeded` is true. Pages start at `1`
+  and end at `totalPages`; campaign recipient statuses differ from delivery codes.
+
+The V4 template examples optionally read `PAYAM_RESAN_TEMPLATE_KEY`, with
+`verifycode` as the sample default. Contact updates and removals require
+`PAYAM_RESAN_GROUP_ID`; campaign finalization and reports require
+`PAYAM_RESAN_CAMPAIGN_ID`. All are documented in `.env.example`.
 
 ## Where the authoritative answers are
 
