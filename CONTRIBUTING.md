@@ -31,8 +31,7 @@ Two consequences:
   `status-by-user-trace-id.py`. A path with two variants gets two files, the
   plain name for `POST` and a `-get` suffix for `GET`.
 
-The full contract lives in the `handbook` repository, section `docs-site`, file
-`code-samples.md`.
+The API reference is available at [docs.payam-resan.com](https://docs.payam-resan.com).
 
 ## Rule three: check Success, never the status code
 
@@ -49,9 +48,9 @@ For V4, also print `moreInfo` when present on failure. Keep the existing
 `urllib.request` transport, UTF-8 JSON encoding and 30-second timeout. Every
 request, including GET, sends `source-app: fsc-python` as an HTTP header.
 
-V4 field casing, string IDs, date formats and sandbox support come from the V4
-specification. Use the adjacent PHP examples as the implementation baseline;
-do not carry V3 limits or retry policies into V4 without V4 documentation.
+V3 and V4 have distinct field names, identifier types, date formats, limits,
+retry policies and sandbox support. Use the behavior documented for each API
+version.
 
 ## Rule four: a version is a folder
 
